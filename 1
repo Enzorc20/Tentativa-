@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG Paranormal</title>
+<style>
+/* === RESET & BASE === */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{background:#1e1e2f;color:#fff;display:flex;flex-direction:column;align-items:center;padding:10px;}
+h1,h2,h3{margin:10px 0;}
+button{cursor:pointer;}
+input,select,textarea{padding:5px;margin:5px 0;border-radius:5px;border:none;outline:none;}
+
+/* === LAYOUT PRINCIPAL === */
+.container{max-width:1200px;width:100%;display:flex;flex-direction:column;align-items:center;}
+.navbar{display:flex;gap:10px;margin-bottom:10px;}
+.navbar button{padding:10px;background:#2e2e3f;color:#fff;border-radius:5px;}
+.panel{display:none;width:100%;background:#2b2b3b;padding:15px;border-radius:10px;margin-bottom:10px;}
+.panel.active{display:block;}
+
+/* === BARRAS DE STATUS === */
+.bar-container{background:#333;border-radius:5px;overflow:hidden;margin:5px 0;}
+.bar{height:20px;width:0%;background:#4caf50;text-align:center;color:#fff;line-height:20px;}
+
+/* === FORMULÁRIOS === */
+.form-group{margin:10px 0;display:flex;flex-direction:column;}
+label{margin-bottom:3px;}
+textarea{resize:none;}
+
+/* === INVENTÁRIO === */
+.inventory{display:flex;flex-wrap:wrap;gap:10px;}
+.item-card{background:#3b3b4f;padding:10px;border-radius:5px;width:150px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
+.item-card img{width:80px;height:80px;object-fit:cover;border-radius:5px;}
+
+/* === HABILIDADES E TALENTOS === */
+.skills, .talents, .monsters-list, .npcs-list{display:flex;flex-wrap:wrap;gap:10px;}
+.card{background:#3b3b4f;padding:10px;border-radius:5px;width:200px;flex-shrink:0;}
+.card img{width:100%;border-radius:5px;margin-bottom:5px;}
+.card h3{margin-bottom:5px;font-size:16px;}
+.card p{font-size:14px;}
+
+/* === PARCEIROS / ESPÍRITOS === */
+.partner-card{background:#2e2e4a;padding:10px;border-radius:5px;width:180px;display:flex;flex-direction:column;align-items:center;}
+.partner-card img{width:70px;height:70px;object-fit:cover;border-radius:5px;margin-bottom:5px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>RPG Paranormal</h1>
+
+<!-- NAVBAR -->
+<div class="navbar">
+<button onclick="showPanel('character')">Personagem</button>
+<button onclick="showPanel('talents')">Talentos</button>
+<button onclick="showPanel('skills')">Habilidades</button>
+<button onclick="showPanel('inventory')">Inventário</button>
+<button onclick="showPanel('monsters')">Monstros/Titãs/Cultistas</button>
+<button onclick="showPanel('npcs')">NPCs</button>
+<button onclick="showPanel('partners')">Parceiros/Espíritos</button>
+</div>
+
+<!-- PAINÉIS -->
+<!-- PERSONAGEM -->
+<div class="panel active" id="character">
+<h2>Personagem</h2>
+<div class="form-group">
+<label>Nome:</label>
+<input type="text" id="charName">
+</div>
+<div class="form-group">
+<label>Sobrenome:</label>
+<input type="text" id="charSurname">
+</div>
+<div class="form-group">
+<label>História:</label>
+<textarea id="charStory" rows="4"></textarea>
+</div>
+<div class="form-group">
+<label>Avatar URL:</label>
+<input type="text" id="charAvatar">
+</div>
+<div class="form-group">
+<label>Raça:</label>
+<select id="charRace">
+<option value="humano">Humano</option>
+<option value="semi">Semideus</option>
+<option value="elfo">Elfo</option>
+<option value="anao">Anão</option>
+<option value="vampiro">Vampiro</option>
+<option value="ogro">Ogro</option>
+<option value="goblin">Goblin</option>
+<option value="morto-vivo">Morto-Vivo</option>
+<option value="ciclope">Ciclope</option>
+<option value="yeti">Yeti</option>
+<option value="gnomo">Gnomo</option>
+<option value="sereia">Sereia</option>
+</select>
+</div>
+<div class="form-group" id="divGod" style="display:none;">
+<label>Escolha o Deus Pai/Mãe:</label>
+<select id="charGod">
+<option value="zeus">Zeus</option>
+<option value="poseidon">Poseidon</option>
+<option value="ares">Ares</option>
+<option value="apolo">Apolo</option>
+<option value="artemis">Ártemis</option>
+<option value="afrodite">Afrodite</option>
+<option value="dioniso">Dionísio</option>
+<option value="hermes">Hermes</option>
+<option value="demeter">Deméter</option>
+<option value="hefesto">Hefesto</option>
+<option value="atena">Atena</option>
+<option value="hades">Hades</option>
+</select>
+</div>
+<div class="form-group">
+<label>Elemento:</label>
+<select id="charElement">
+<option value="fogo">Fogo</option>
+<option value="agua">Água</option>
+<option value="gelo">Gelo</option>
+<option value="ar">Ar</option>
+<option value="terra">Terra</option>
+<option value="raio">Raio</option>
+<option value="metal">Metal</option>
+<option value="sombras">Sombras</option>
+<option value="biótico">Biótico</option>
+<option value="ilusão">Ilusão</option>
+</select>
+</div>
+
+<h3>Stats</h3>
+<div>PV: <span id="pv">50</span></div>
+<div>PE: <span id="pe">30</span></div>
+<div>Defesa: <span id="def">10</span></div>
+<div>XP: <span id="xp">0</span></div>
+<div class="bar-container"><div class="bar" id="xpBar">0%</div></div>
+
+<button onclick="levelUp()">Subir de Nível (XP → PV, PE, Defesa)</button>
+</div>
+
+<!-- TALENTOS -->
+<div class="panel" id="talents">
+<h2>Talentos</h2>
+<div class="talents" id="talentsList"></div>
+</div>
+
+<!-- HABILIDADES -->
+<div class="panel" id="skills">
+<h2>Habilidades</h2>
+<div class="skills" id="skillsList"></div>
+</div>
+
+<!-- INVENTÁRIO -->
+<div class="panel" id="inventory">
+<h2>Inventário</h2>
+<div class="inventory" id="inventoryList"></div>
+<button onclick="addItem()">Adicionar Item</button>
+</div>
+
+<!-- MONSTROS / TITÃS / CULTISTAS -->
+<div class="panel" id="monsters">
+<h2>Monstros / Titãs / Cultistas</h2>
+<div class="monsters-list" id="monstersList"></div>
+</div>
+
+<!-- NPCs -->
+<div class="panel" id="npcs">
+<h2>NPCs</h2>
+<div class="npcs-list" id="npcsList"></div>
+</div>
+
+<!-- PARCEIROS / ESPÍRITOS -->
+<div class="panel" id="partners">
+<h2>Parceiros / Espíritos</h2>
+<div class="partners-list" id="partnersList"></div>
+</div>
+</div>
+
+<script>
+// === FUNÇÕES BÁSICAS ===
+function showPanel(panelId){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+
+// === SEMIDEUS ===
+const raceSelect = document.getElementById('charRace');
+const divGod = document.getElementById('divGod');
+raceSelect.addEventListener('change',()=>{
+  if(raceSelect.value==='semi') divGod.style.display='block';
+  else divGod.style.display='none';
+});
+
+// === XP e LEVEL UP ===
+let pv=50, pe=30, def=10, xp=0;
+function levelUp(){
+  xp+=10;
+  pv+=5;
+  pe+=3;
+  def+=2;
+  updateStats();
+}
+function updateStats(){
+  document.getElementById('pv').textContent=pv;
+  document.getElementById('pe').textContent=pe;
+  document.getElementById('def').textContent=def;
+  document.getElementById('xp').textContent=xp;
+  document.getElementById('xpBar').style.width=Math.min(xp,100)+'%';
+  document.getElementById('xpBar').textContent=xp+'%';
+}
+
+// === TALENTOS EXEMPLO ===
+const talents=[
+  {name:'Parkour Ágil',desc:'Movimenta-se rapidamente por obstáculos urbanos.',status:'Agilidade'},
+  {name:'Olhar Aguçado',desc:'Percebe detalhes escondidos e objetos camuflados.',status:'Inteligência'},
+  {name:'Intimidação',desc:'As pessoas se sentem intimidadas por você.',status:'Presença'}
+];
+const talentsList=document.getElementById('talentsList');
+talents.forEach(t=>{
+  const div=document.createElement('div');
+  div.classList.add('card');
+  div.innerHTML=`<h3>${t.name}</h3><p>${t.desc}</p><p>Status: ${t.status}</p>`;
+  talentsList.appendChild(div);
+});
+
+// === HABILIDADES EXEMPLO ===
+const skills=[
+  {name:'Ataque Pesado',desc:'Dobra dano por ataque.',classe:'Guerreiro'},
+  {name:'Cura Divina',desc:'Restaura PV.',classe:'Oráculo'}
+];
+const skillsList=document.getElementById('skillsList');
+skills.forEach(s=>{
+  const div=document.createElement('div');
+  div.classList.add('card');
+  div.innerHTML=`<h3>${s.name}</h3><p>${s.desc}</p><p>Classe: ${s.classe}</p>`;
+  skillsList.appendChild(div);
+});
+
+// === INVENTÁRIO ===
+const inventoryList=document.getElementById('inventoryList');
+function addItem(){
+  const name=prompt('Nome do item:');
+  const desc=prompt('Descrição do item:');
+  if(!name||!desc) return;
+  const div=document.createElement('div');
+  div.classList.add('item-card');
+  div.innerHTML=`<h3>${name}</h3><p>${desc}</p>`;
+  inventoryList.appendChild(div);
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG Paranormal</title>
+<style>
+  /* RESET E ESTILO BASE */
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Arial', sans-serif; }
+  body { background:#111; color:#eee; display:flex; flex-direction:column; min-height:100vh; }
+  header { background:#222; padding:10px; text-align:center; font-size:1.8em; font-weight:bold; color:#ffdd00; }
+  main { flex:1; display:flex; flex-direction:column; padding:10px; }
+  nav { display:flex; justify-content:center; margin-bottom:10px; }
+  nav button { margin:0 5px; padding:8px 12px; background:#333; border:none; color:#eee; cursor:pointer; border-radius:5px; }
+  nav button.active { background:#ffdd00; color:#111; }
+  section { display:none; flex-direction:column; gap:10px; }
+  section.active { display:flex; }
+  .flex { display:flex; gap:10px; flex-wrap:wrap; }
+  .card { background:#222; padding:10px; border-radius:5px; width:300px; }
+  .bar { background:#333; height:20px; border-radius:10px; margin:2px 0; overflow:hidden; }
+  .bar-fill { height:100%; background:#ffdd00; }
+  input, select, textarea { width:100%; padding:5px; margin:3px 0; border-radius:5px; border:none; }
+  button.add { background:#ffdd00; color:#111; font-weight:bold; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>RPG Paranormal</header>
+
+<nav>
+  <button class="active" data-section="personagem">Personagem</button>
+  <button data-section="habilidades">Habilidades</button>
+  <button data-section="talentos">Talentos</button>
+  <button data-section="inventario">Inventário</button>
+  <button data-section="monstros">Monstros & Espíritos</button>
+  <button data-section="npc">NPCs & Crafting</button>
+</nav>
+
+<main>
+  <!-- PERSONAGEM -->
+  <section id="personagem" class="active">
+    <h2>Ficha do Personagem</h2>
+    <input type="text" id="nome" placeholder="Nome">
+    <input type="text" id="sobrenome" placeholder="Sobrenome">
+    <textarea id="historia" placeholder="História do personagem"></textarea>
+    <input type="text" id="avatar" placeholder="URL da imagem/avatar">
+    
+    <select id="raca">
+      <option value="humano">Humano</option>
+      <option value="anao">Anão</option>
+      <option value="elfo">Elfo</option>
+      <option value="vampiro">Vampiro</option>
+      <option value="ogro">Ogro</option>
+      <option value="goblin">Goblin</option>
+      <option value="morto-vivo">Morto-Vivo</option>
+      <option value="ciclope">Ciclope</option>
+      <option value="yeti">Yeti</option>
+      <option value="gnomo">Gnomo</option>
+      <option value="sereia">Sereia</option>
+      <option value="semideus">Semideus</option>
+    </select>
+
+    <select id="deus" style="display:none;">
+      <option value="zeus">Zeus</option>
+      <option value="poseidon">Poseidon</option>
+      <option value="ares">Ares</option>
+      <option value="apolo">Apolo</option>
+      <option value="artemis">Ártemis</option>
+      <option value="atena">Atena</option>
+      <option value="demeter">Deméter</option>
+      <option value="dioniso">Dioniso</option>
+      <option value="afrodite">Afrodite</option>
+      <option value="hefesto">Hefesto</option>
+      <option value="hermes">Hermes</option>
+      <option value="hades">Hades</option>
+    </select>
+    <p>Escolha 2 habilidades do deus (semideus):</p>
+    <select id="habilidadeDeus1" style="display:none;"></select>
+    <select id="habilidadeDeus2" style="display:none;"></select>
+
+    <select id="elemento">
+      <option value="fogo">Fogo</option>
+      <option value="agua">Água</option>
+      <option value="gelo">Gelo</option>
+      <option value="raio">Raio</option>
+      <option value="terra">Terra</option>
+      <option value="metal">Metal</option>
+      <option value="ar">Ar</option>
+      <option value="sombras">Sombras</option>
+      <option value="bio">Biótico</option>
+    </select>
+
+    <h3>Stats</h3>
+    <div>PV: <span id="pv">100</span></div>
+    <div>PE: <span id="pe">50</span></div>
+    <div>Defesa: <span id="defesa">10</span></div>
+    <div>XP: <span id="xp">0</span></div>
+  </section>
+
+  <!-- HABILIDADES -->
+  <section id="habilidades">
+    <h2>Habilidades</h2>
+    <div class="flex" id="listaHabilidades"></div>
+  </section>
+
+  <!-- TALENTOS -->
+  <section id="talentos">
+    <h2>Talentos</h2>
+    <div class="flex" id="listaTalentos"></div>
+  </section>
+
+  <!-- INVENTÁRIO -->
+  <section id="inventario">
+    <h2>Inventário</h2>
+    <input type="text" id="nomeItem" placeholder="Nome do Item">
+    <input type="text" id="descricaoItem" placeholder="Descrição do Item">
+    <select id="tipoItem">
+      <option value="arma">Arma</option>
+      <option value="escudo">Escudo</option>
+      <option value="poção">Poção</option>
+      <option value="veneno">Veneno</option>
+      <option value="mapa">Mapa</option>
+      <option value="pergaminho">Pergaminho</option>
+      <option value="minerio">Minério</option>
+    </select>
+    <button class="add" onclick="adicionarItem()">Adicionar Item</button>
+    <div class="flex" id="itensPersonagem"></div>
+  </section>
+
+  <!-- MONSTROS & ESPÍRITOS -->
+  <section id="monstros">
+    <h2>Monstros, Titãs, Animais e Espíritos</h2>
+    <div class="flex" id="listaMonstros"></div>
+  </section>
+
+  <!-- NPCs & CRAFTING -->
+  <section id="npc">
+    <h2>NPCs & Crafting</h2>
+    <div class="flex" id="listaNPCs"></div>
+  </section>
+</main>
+
+<script>
+  // TROCA DE ABAS
+  const tabs = document.querySelectorAll('nav button');
+  const sections = document.querySelectorAll('main section');
+  tabs.forEach(tab => {
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      sections.forEach(sec=>sec.classList.remove('active'));
+      document.getElementById(tab.dataset.section).classList.add('active');
+    });
+  });
+
+  // EXEMPLOS DE HABILIDADES, TALENTOS, ITENS E MONSTROS
+  const habilidades = [
+    {nome:'Parkour Ágil', status:'Agilidade', desc:'Movimenta-se rapidamente por obstáculos urbanos.'},
+    {nome:'Olhar Aguçado', status:'Inteligência', desc:'Percebe detalhes escondidos e objetos camuflados.'},
+    {nome:'Medo', status:'Presença', desc:'Intimida e causa medo em outros.'},
+    {nome:'Mente Rápida', status:'Inteligência', desc:'Resolve problemas e enigmas rapidamente.'}
+  ];
+
+  const talentos = [
+    {nome:'Furtividade', status:'Agilidade', desc:'Move-se sem ser ouvido ou visto.'},
+    {nome:'Força Explosiva', status:'Força', desc:'Golpes ou saltos com força acima do normal.'},
+    {nome:'Carisma Natural', status:'Presença', desc:'Convence ou persuade com mais facilidade.'}
+  ];
+
+  const itens = [];
+  const monstros = [
+    {nome:'Lobo Sombrio', tipo:'animal', pv:30, pe:10, defesa:5, dano:8, desc:'Um lobo com olhos vermelhos que caça em matilhas.'},
+    {nome:'Espírito de Fogo', tipo:'espirito', pv:50, pe:30, defesa:10, dano:15, desc:'Espírito elementar de fogo, forte e rápido.'}
+  ];
+
+  // RENDER HABILIDADES E TALENTOS
+  const listaHabilidades = document.getElementById('listaHabilidades');
+  habilidades.forEach(h=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<b>${h.nome}</b> [${h.status}]<br>${h.desc}`;
+    listaHabilidades.appendChild(div);
+  });
+
+  const listaTalentos = document.getElementById('listaTalentos');
+  talentos.forEach(t=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<b>${t.nome}</b> [${t.status}]<br>${t.desc}`;
+    listaTalentos.appendChild(div);
+  });
+
+  // INVENTARIO
+  function adicionarItem(){
+    const nome=document.getElementById('nomeItem').value;
+    const desc=document.getElementById('descricaoItem').value;
+    const tipo=document.getElementById('tipoItem').value;
+    if(nome && desc){
+      const item={nome,desc,tipo};
+      itens.push(item);
+      renderItens();
+      document.getElementById('nomeItem').value='';
+      document.getElementById('descricaoItem').value='';
+    }
+  }
+  function renderItens(){
+    const div = document.getElementById('itensPersonagem');
+    div.innerHTML='';
+    itens.forEach(i=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<b>${i.nome}</b> [${i.tipo}]<br>${i.desc}`;
+      div.appendChild(card);
+    });
+  }
+
+  // MONSTROS
+  const listaMonstros = document.getElementById('listaMonstros');
+  monstros.forEach(m=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<b>${m.nome}</b> [${m.tipo}]<br>${m.desc}<br>PV:${m.pv} PE:${m.pe} Defesa:${m.defesa} Dano:${m.dano}`;
+    listaMonstros.appendChild(div);
+  });
+
+  // SEMIDEUS HABILIDADES
+  const racaSelect = document.getElementById('raca');
+  const deusSelect = document.getElementById('deus');
+  const hab1 = document.getElementById('habilidadeDeus1');
+  const hab2 = document.getElementById('habilidadeDeus2');
+  racaSelect.addEventListener('change',()=>{
+    if(racaSelect.value==='semideus'){
+      deusSelect.style.display='block';
+      hab1.style.display='block';
+      hab2.style.display='block';
+    }else{
+      deusSelect.style.display='none';
+      hab1.style.display='none';
+      hab2.style.display='none';
+    }
+  });
+
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG Paranormal</title>
+<style>
+/* ====== ESTILO BASE ====== */
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #1c1c1c;
+    color: #eee;
+}
+header {
+    background: #111;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header h1 {
+    font-size: 24px;
+    color: #f0c93d;
+}
+nav button {
+    background: #222;
+    border: none;
+    color: #eee;
+    padding: 8px 12px;
+    margin: 0 2px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+nav button.active {
+    background: #f0c93d;
+    color: #111;
+}
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 20px;
+    gap: 20px;
+}
+.panel {
+    background: #222;
+    padding: 15px;
+    border-radius: 8px;
+    flex: 1 1 300px;
+    max-width: 600px;
+    min-width: 300px;
+}
+.panel h2 {
+    margin-top: 0;
+    color: #f0c93d;
+}
+.stats-bar {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0;
+}
+.stats-bar span {
+    font-weight: bold;
+}
+.inventory-item, .monster-item, .npc-item, .espirito-item {
+    background: #333;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 4px;
+}
+.inventory-item span {
+    display: block;
+}
+input, select, textarea {
+    width: 100%;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 4px;
+    border: none;
+}
+button.add-btn {
+    background: #f0c93d;
+    color: #111;
+    border: none;
+    padding: 5px 10px;
+    margin-top: 5px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+img.avatar, .monster-img, .espirito-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #555;
+}
+.tab-content {
+    display: none;
+}
+.tab-content.active {
+    display: block;
+}
+.item-rank {
+    font-weight: bold;
+    color: #f0c93d;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Olimpo RPG Paranormal</h1>
+<nav>
+    <button class="tab-btn active" data-tab="personagem">Personagem</button>
+    <button class="tab-btn" data-tab="habilidades">Habilidades</button>
+    <button class="tab-btn" data-tab="talentos">Talentos</button>
+    <button class="tab-btn" data-tab="inventario">Inventário</button>
+    <button class="tab-btn" data-tab="monstros">Monstros</button>
+    <button class="tab-btn" data-tab="espiritos">Espíritos</button>
+    <button class="tab-btn" data-tab="npcs">NPCs</button>
+</nav>
+</header>
+
+<div class="container">
+
+<!-- ===== PERSONAGEM ===== -->
+<div class="panel tab-content active" id="personagem">
+<h2>Ficha do Personagem</h2>
+<label>Nome:</label>
+<input type="text" id="charName">
+<label>Sobrenome:</label>
+<input type="text" id="charSurname">
+<label>História:</label>
+<textarea id="charHistory" rows="3"></textarea>
+<label>Avatar (URL da Imagem):</label>
+<input type="text" id="charAvatar">
+<img src="" class="avatar" id="avatarPreview">
+
+<label>Raça:</label>
+<select id="charRace">
+<option value="humano">Humano</option>
+<option value="semi-deus">Semi-Deus</option>
+<option value="anão">Anão</option>
+<option value="elfo">Elfo</option>
+<option value="vampiro">Vampiro</option>
+<option value="ogro">Ogro</option>
+<option value="goblin">Goblin</option>
+<option value="morto-vivo">Morto-Vivo</option>
+<option value="ciclope">Ciclope</option>
+<option value="yeti">Yeti</option>
+<option value="gnomo">Gnomo</option>
+<option value="sereia">Sereia</option>
+</select>
+
+<label>Elemento:</label>
+<select id="charElemento">
+<option value="fogo">Fogo</option>
+<option value="agua">Água</option>
+<option value="terra">Terra</option>
+<option value="ar">Ar</option>
+<option value="gelo">Gelo</option>
+<option value="raio">Raio</option>
+<option value="sombra">Sombra</option>
+<option value="metal">Metal</option>
+<option value="biótico">Biótico</option>
+<option value="ilusão">Ilusão</option>
+<option value="sonoro">Sonoro</option>
+<option value="luz">Luz</option>
+</select>
+
+<label>Semideus (escolha 2 habilidades do deus):</label>
+<select id="charDeus">
+<option value="">Nenhum</option>
+<option value="zeus">Zeus</option>
+<option value="poseidon">Poseidon</option>
+<option value="ares">Ares</option>
+<option value="apolo">Apolo</option>
+<option value="artemis">Artemis</option>
+<option value="hermes">Hermes</option>
+<option value="afrodite">Afrodite</option>
+<option value="demeter">Deméter</option>
+<option value="dioniso">Dioniso</option>
+<option value="hefestos">Hefesto</option>
+<option value="atena">Atena</option>
+<option value="hades">Hades</option>
+</select>
+
+<h3>Stats</h3>
+<div class="stats-bar"><span>PV:</span> <span id="pv">50</span></div>
+<div class="stats-bar"><span>PE:</span> <span id="pe">30</span></div>
+<div class="stats-bar"><span>Defesa:</span> <span id="defesa">10</span></div>
+<div class="stats-bar"><span>XP:</span> <span id="xp">0</span></div>
+<button id="gainXp">Ganhar XP</button>
+</div>
+
+<!-- ===== HABILIDADES ===== -->
+<div class="panel tab-content" id="habilidades">
+<h2>Habilidades</h2>
+<div id="habilidadesLista"></div>
+</div>
+
+<!-- ===== TALENTOS ===== -->
+<div class="panel tab-content" id="talentos">
+<h2>Talentos</h2>
+<div id="talentosLista"></div>
+</div>
+
+<!-- ===== INVENTÁRIO ===== -->
+<div class="panel tab-content" id="inventario">
+<h2>Inventário</h2>
+<label>Nome do Item:</label>
+<input type="text" id="itemNome">
+<label>Descrição:</label>
+<input type="text" id="itemDesc">
+<label>Rank:</label>
+<select id="itemRank">
+<option value="comum">Comum</option>
+<option value="raro">Raro</option>
+<option value="epico">Épico</option>
+<option value="lendario">Lendário</option>
+<option value="divino">Divino</option>
+</select>
+<button class="add-btn" onclick="addItem()">Adicionar Item</button>
+<div id="inventarioLista"></div>
+</div>
+
+<!-- ===== MONSTROS ===== -->
+<div class="panel tab-content" id="monstros">
+<h2>Monstros</h2>
+<div id="monstrosLista"></div>
+</div>
+
+<!-- ===== ESPÍRITOS ===== -->
+<div class="panel tab-content" id="espiritos">
+<h2>Espíritos</h2>
+<div id="espiritosLista"></div>
+</div>
+
+<!-- ===== NPCs ===== -->
+<div class="panel tab-content" id="npcs">
+<h2>NPCs</h2>
+<div id="npcsLista"></div>
+</div>
+
+</div>
+
+<script>
+// ===== ABAS =====
+const tabs = document.querySelectorAll(".tab-btn");
+const contents = document.querySelectorAll(".tab-content");
+tabs.forEach(tab=>{
+    tab.addEventListener("click",()=>{
+        tabs.forEach(t=>t.classList.remove("active"));
+        contents.forEach(c=>c.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+    });
+});
+
+// ===== AVATAR PREVIEW =====
+const avatarInput = document.getElementById("charAvatar");
+const avatarPreview = document.getElementById("avatarPreview");
+avatarInput.addEventListener("input",()=>{avatarPreview.src = avatarInput.value;});
+
+// ===== XP / NÍVEL / STATS =====
+let pv = 50, pe = 30, defesa = 10, xp = 0;
+const pvEl = document.getElementById("pv");
+const peEl = document.getElementById("pe");
+const defesaEl = document.getElementById("defesa");
+const xpEl = document.getElementById("xp");
+document.getElementById("gainXp").addEventListener("click",()=>{
+    xp += 10;
+    xpEl.innerText = xp;
+    if(xp % 50 === 0){ // sobe de nivel
+        pv += 5;
+        pe += 3;
+        defesa += 2;
+        pvEl.innerText = pv;
+        peEl.innerText = pe;
+        defesaEl.innerText = defesa;
+    }
+});
+
+// ===== INVENTÁRIO =====
+const inventarioLista = document.getElementById("inventarioLista");
+function addItem(){
+    const nome = document.getElementById("itemNome").value;
+    const desc = document.getElementById("itemDesc").value;
+    const rank = document.getElementById("itemRank").value;
+    if(nome && desc){
+        const div = document.createElement("div");
+        div.classList.add("inventory-item");
+        div.innerHTML = `<span class="item-rank">[${rank.toUpperCase()}]</span> <span>${nome}</span> <span>${desc}</span>`;
+        inventarioLista.appendChild(div);
+        document.getElementById("itemNome").value="";
+        document.getElementById("itemDesc").value="";
+    }
+}
+
+// ===== HABILIDADES E TALENTOS (Exemplo) =====
+const habilidades = [
+    {nome:"Ataque Pesado", desc:"Causa dano extra", rank:"Iniciante"},
+    {nome:"Ataque Rápido", desc:"Permite atacar duas vezes", rank:"Intermediário"},
+];
+const talentos = [
+    {nome:"Parkour Ágil", desc:"Movimenta-se rapidamente por obstáculos urbanos"},
+    {nome:"Olhar Aguçado", desc:"Percebe detalhes escondidos e objetos camuflados"},
+];
+
+const habLista = document.getElementById("habilidadesLista");
+habilidades.forEach(h=>{
+    const div = document.createElement("div");
+    div.classList.add("inventory-item");
+    div.innerHTML = `<span>${h.nome}</span><span>${h.desc}</span><span>Rank: ${h.rank}</span>`;
+    habLista.appendChild(div);
+});
+const talLista = document.getElementById("talentosLista");
+talentos.forEach(t=>{
+    const div = document.createElement("div");
+    div.classList.add("inventory-item");
+    div.innerHTML = `<span>${t.nome}</span><span>${t.desc}</span>`;
+    talLista.appendChild(div);
+});
+
+// ===== MONSTROS (Exemplo) =====
+const monstros = [
+    {nome:"Lobo Sombrio", pv:20, dano:5, desc:"Lobo corrompido por sombras", img:"https://via.placeholder.com/100"},
+    {nome:"Espectro de Fogo", pv:30, dano:7, desc:"Espírito de fogo maligno", img:"https://via.placeholder.com/100"}
+];
+const monstrosLista = document.getElementById("monstrosLista");
+monstros.forEach(m=>{
+    const div = document.createElement("div");
+    div.classList.add("monster-item");
+    div.innerHTML = `<img class="monster-img" src="${m.img}"><span>${m.nome}</span><span>PV:${m.pv} Dano:${m.dano}</span><span>${m.desc}</span>`;
+    monstrosLista.appendChild(div);
+});
+
+// ===== ESPÍRITOS (Exemplo) =====
+const espiritos = [
+    {nome:"Fênix de Fogo", pv:25, dano:6, desc:"Espírito do fogo, rank épico", img:"https://via.placeholder.com/100"},
+    {nome:"Dragão de Água", pv:40, dano:8, desc:"Espírito da água, rank lendário", img:"https://via.placeholder.com/100"}
+];
+const espiritosLista = document.getElementById("espiritosLista");
+espiritos.forEach(e=>{
+    const div = document.createElement("div");
+    div.classList.add("espirito-item");
+    div.innerHTML = `<img class="espirito-img" src="${e.img}"><span>${e.nome}</span><span>PV:${e.pv} Dano:${e.dano}</span><span>${e.desc}</span>`;
+    espiritosLista.appendChild(div);
+});
+
+// ===== NPCs (Exemplo) =====
+const npcs = [
+    {nome:"Ferreiro Mestre", desc:"Pode criar armas raras a lendárias"},
+    {nome:"Alquimista", desc:"Prepara poções e venenos"}
+];
+const npcsLista = document.getElementById("npcsLista");
+npcs.forEach(n=>{
+    const div = document.createElement("div");
+    div.classList.add("npc-item");
+    div.innerHTML = `<span>${n.nome}</span><span>${n.desc}</span>`;
+    npcsLista.appendChild(div);
+});
+</script>
+
+</body>
+</html>
